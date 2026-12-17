@@ -6,6 +6,23 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
+// Pure helper modules (templates/*.mjs) inlined before the fragments, dependencies first.
+export const INLINED_MODULE_FILES = [
+  'date-key.mjs',
+  'pricing.mjs',
+  'session-events.mjs',
+  'context-example.mjs',
+  'cost-projection.mjs',
+  'canvas-bars.mjs',
+  'regression.mjs',
+  'health-score.mjs',
+  'context-optimizer.mjs',
+  'session-bookmarks.mjs',
+  'cache-ttl.mjs',
+  'anomaly.mjs',
+  'overview-data.mjs',
+];
+
 const APP_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'templates', 'app');
 
 /** Absolute paths of the fragments, in load order. */

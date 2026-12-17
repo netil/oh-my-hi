@@ -453,8 +453,9 @@ function openBrowser(url) {
   const [cmd, args] = process.platform === 'darwin' ? ['open', [launchUrl]]
     : process.platform === 'win32' ? ['cmd', ['/c', 'start', '', launchUrl]]
     : ['xdg-open', [launchUrl]];
-  // spawnSync reports a missing binary via r.error instead of throwing
-  if (spawnSync(cmd, args).error) console.log(`  → Open manually: ${url}`);
+  // spawnSync reports a missing binary via r.error and a failed launch via status
+  const r = spawnSync(cmd, args);
+  if (r.error || r.status !== 0) console.log(`  → Open manually: ${url}`);
 }
 
 /**

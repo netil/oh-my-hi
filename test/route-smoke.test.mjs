@@ -7,24 +7,26 @@ import assert from 'node:assert/strict';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { readAppSource } from '../scripts/app-source.mjs';
-import { JSDOM, VirtualConsole } from 'jsdom';
+import { readAppSource, INLINED_MODULE_FILES } from '../scripts/app-source.mjs';
+
+// jsdom needs a recent Node (see its engines). On an older Node, skip this
+// file instead of failing the whole run.
+let JSDOM, VirtualConsole;
+try { ({ JSDOM, VirtualConsole } = await import('jsdom')); } catch { /* skipped below */ }
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const T = (f) => fs.readFileSync(path.join(ROOT, 'templates', f), 'utf-8');
 
-// Mirror writeHtml(): inline the pure .mjs helpers (list read from the build
-// script so it cannot drift) in front of app.js, with exports/imports stripped.
-const inlined = JSON.parse(
-  fs.readFileSync(path.join(ROOT, 'scripts/generate-dashboard.mjs'), 'utf-8')
-    .match(/const INLINED_MODULE_FILES = (\[[^\]]*\]);/)[1].replace(/'/g, '"').replace(/,\s*\]/, ']'),
-);
+// Mirror writeHtml(): inline the pure .mjs helpers (same shared list as the
+// build) in front of the app fragments, with exports/imports stripped.
 const strip = (src) => src.replace(/^import\s.*from\s+'\.\/[^']+';\n/gm, '').replace(/^export\s+/gm, '');
-const APP_JS = inlined.map((f) => strip(T(f))).join('\n') + '\n' + readAppSource().replace(/__VERSION__/g, '"test"');
+const APP_JS = INLINED_MODULE_FILES.map((f) => strip(T(f))).join('\n') + '\n' + readAppSource().replace(/__VERSION__/g, '"test"');
 
 const ROUTES = [
   'overview', 'tokens', 'tokens-cost', 'tokens-prompt', 'tokens-session',
   'structure', 'insights', 'context', 'help',
+  // Detail routes for ids that do not exist: the not-found path must still render.
+  'session/none', 'skills', 'skills/none',
 ];
 
 // Billboard needs canvas/SVG layout that jsdom lacks; charts are not under test.
@@ -68,13 +70,16 @@ function boot() {
 
 const tick = (ms = 50) => new Promise((r) => setTimeout(r, ms));
 
-describe('route smoke (jsdom)', () => {
+describe('route smoke (jsdom)', { skip: !JSDOM && 'jsdom is not available on this Node' }, () => {
   let dom, errors;
+  // Async render failures surface as Node-level unhandled rejections, not jsdomError.
+  const onRejection = (e) => errors.push('unhandledRejection: ' + (e?.message || e));
   before(async () => {
+    process.on('unhandledRejection', onRejection);
     try { ({ dom, errors } = boot()); } catch (e) { console.log(e.stack); throw e; }
     await tick(300);
   });
-  after(() => dom.window.close());
+  after(() => { process.off('unhandledRejection', onRejection); dom.window.close(); });
 
   it('boots and renders the sidebar and content', () => {
     assert.deepEqual(errors, []);

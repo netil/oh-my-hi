@@ -4,12 +4,17 @@
 window.name = 'oh-my-hi';
 
 /* =============================================================================
- * app.js — oh-my-hi dashboard client script (browser bundle)
+ * oh-my-hi dashboard client script (browser bundle), split into fragments
  * -----------------------------------------------------------------------------
- * This file is injected verbatim into dashboard.html at build time, inside a
- * single <script> block. It has no ESM exports — everything is script-scoped.
- * Helper modules from templates/*.mjs are stripped of `export` and prepended
- * to this file by scripts/generate-dashboard.mjs.
+ * templates/app/*.js are NOT standalone files. scripts/app-source.mjs joins
+ * them in filename order (00-, 10-, ...) into one classic script that is
+ * injected into dashboard.html at build time, so every fragment shares one
+ * top-level scope. Each fragment uses names defined in the others, so do not
+ * lint or load one alone. This file must stay first: it holds 'use strict'.
+ * There are no ESM exports.
+ * Helper modules from templates/*.mjs (INLINED_MODULE_FILES in
+ * scripts/app-source.mjs) are stripped of `export` and prepended by
+ * scripts/generate-dashboard.mjs.
  *
  * Table of contents (search the marker to jump):
  *

@@ -201,7 +201,9 @@ describe('Build', () => {
       assert.ok(script.includes('appPartFiles()'), 'app fragments in template file list');
       assert.ok(script.includes("'styles.css'"), 'styles.css in template file list');
       assert.ok(script.includes("'dashboard.html'"), 'dashboard.html in template file list');
-      assert.ok(script.includes("'session-events.mjs'"), 'session-events.mjs in template file list');
+      const appSource = fs.readFileSync(path.join(ROOT, 'scripts', 'app-source.mjs'), 'utf-8');
+      assert.ok(appSource.includes("'session-events.mjs'"), 'session-events.mjs in template file list');
+      assert.ok(script.includes('INLINED_MODULE_FILES'), 'inlined module list used by the build');
     });
   });
 

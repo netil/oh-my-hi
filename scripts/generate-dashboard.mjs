@@ -52,7 +52,7 @@ import { parseUsage, loadMtimeIndex, saveMtimeIndex, scanTranscriptMonths } from
 import { detectScopes } from './parsers/scopes.mjs';
 import { computeWeeklyDigestsFromDb } from './digest.mjs';
 import { toMonthKey } from './util.mjs';
-import { readAppSource, appPartFiles } from './app-source.mjs';
+import { readAppSource, appPartFiles, INLINED_MODULE_FILES } from './app-source.mjs';
 import { claudeProvider } from './providers/claude.mjs';
 import { codexProvider } from './providers/codex.mjs';
 import { parseCodexStructure } from './providers/codex.mjs';
@@ -1378,22 +1378,6 @@ async function migrateWithProgress(dbMod, outputDir, dataPath) {
  * Write index.html (the dashboard shell — CSS, JS, locales, billboard.js).
  * Only needed on version change or first build. Data is loaded via <script src="data.js">.
  */
-// Pure helper modules inlined before app.js (see writeHtml), dependencies first.
-const INLINED_MODULE_FILES = [
-  'date-key.mjs',
-  'pricing.mjs',
-  'session-events.mjs',
-  'context-example.mjs',
-  'cost-projection.mjs',
-  'canvas-bars.mjs',
-  'regression.mjs',
-  'health-score.mjs',
-  'context-optimizer.mjs',
-  'session-bookmarks.mjs',
-  'cache-ttl.mjs',
-  'anomaly.mjs',
-  'overview-data.mjs',
-];
 
 function writeHtml(indexPath, systemLocale) {
   const LOCALES_DIR = path.join(TEMPLATES, 'locales');
