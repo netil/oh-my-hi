@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.16.1] - 2026-12-17
+
+### Changed
+- **Client script split**: `templates/app.js` is now 17 fragments in `templates/app/`. The build joins them in filename order. The output is unchanged.
+- **Percent labels**: three context explorer labels use `fmtPct`.
+- **Browser launch**: the server starts the browser with an argument list, not a shell string. It prints the URL when the launch fails.
+
+### Added
+- **Route smoke test**: a jsdom test opens each hash route and fails on any error. It skips itself when jsdom cannot load.
+
 ## [0.16.0] - 2026-10-25
 
 ### Added
