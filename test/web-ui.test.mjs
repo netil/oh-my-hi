@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { tsDateKey } from '../templates/date-key.mjs';
+import { readAppSource } from '../scripts/app-source.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -45,7 +46,7 @@ describe('Web UI — Templates', () => {
 
   describe('app.js', () => {
     let js;
-    before(() => { js = fs.readFileSync(path.join(TEMPLATES, 'app.js'), 'utf-8'); });
+    before(() => { js = readAppSource(); });
 
     it('should filter the scope selector by the active tool and expose provider helpers', () => {
       assert.ok(js.includes('function populateScopeSelect'), 'has populateScopeSelect');
@@ -909,7 +910,7 @@ describe('Web UI — Templates', () => {
     it('uses no one-sided colored edge accents', () => {
       // Severity and rank show through the whole border, a tint or text color
       assert.ok(!/border-(left|top):\s*[2-9]px solid var\(--(negative|warning|accent|cw-mcp-ring)\)/.test(css), 'no colored edge band in CSS');
-      const appJs = fs.readFileSync(path.join(TEMPLATES, 'app.js'), 'utf-8');
+      const appJs = readAppSource();
       assert.ok(!appJs.includes("'border-top:3px solid ' + bgColor"), 'popular cards have no colored top edge');
     });
 
@@ -1029,7 +1030,7 @@ describe('app.js — rendering/i18n fixes', () => {
     const next = js.indexOf('\n  function ', start + 1);
     return js.slice(start, next);
   };
-  before(() => { js = fs.readFileSync(path.join(TEMPLATES, 'app.js'), 'utf-8'); });
+  before(() => { js = readAppSource(); });
 
   it('session detail falls back to an existing render function', () => {
     assert.ok(!js.includes('renderTokensAnalysis('), 'renderTokensAnalysis is not defined');

@@ -4,6 +4,7 @@ import { execSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { appPartFiles } from '../scripts/app-source.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -186,7 +187,7 @@ describe('Build', () => {
     it('index.html should be newer than all template files after build', () => {
       assert.ok(htmlMtime != null, 'index.html mtime snapshot must exist');
       const outMtime = htmlMtime;
-      for (const f of ['app.js', 'styles.css', 'dashboard.html']) {
+      for (const f of [...appPartFiles().map((p) => path.relative(TEMPLATES, p)), 'styles.css', 'dashboard.html']) {
         const tmplMtime = fs.statSync(path.join(TEMPLATES, f)).mtimeMs;
         assert.ok(outMtime >= tmplMtime,
           `index.html (${outMtime}) should be >= ${f} mtime (${tmplMtime})`);
@@ -197,7 +198,7 @@ describe('Build', () => {
       const script = fs.readFileSync(path.join(ROOT, 'scripts', 'generate-dashboard.mjs'), 'utf-8');
       assert.ok(script.includes('needsHtmlRebuild'), 'needsHtmlRebuild function defined');
       assert.ok(script.includes('mtimeMs'), 'mtime comparison present');
-      assert.ok(script.includes("'app.js'"), 'app.js in template file list');
+      assert.ok(script.includes('appPartFiles()'), 'app fragments in template file list');
       assert.ok(script.includes("'styles.css'"), 'styles.css in template file list');
       assert.ok(script.includes("'dashboard.html'"), 'dashboard.html in template file list');
       assert.ok(script.includes("'session-events.mjs'"), 'session-events.mjs in template file list');

@@ -2,7 +2,7 @@
 // export.mjs — usage data export helpers (CSV / JSON).
 //
 // Backs the `GET /api/usage?format=csv|json` endpoint in serve.mjs.
-// The browser (templates/app.js) carries its own copy of the same row/CSV
+// The browser (templates/app/*.js) carries its own copy of the same row/CSV
 // logic so the dashboard can export client-side on file:// without a server.
 // Keep the column set and escaping rules in sync between the two.
 

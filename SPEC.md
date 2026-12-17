@@ -41,7 +41,7 @@ oh-my-hi/
 ├── templates/
 │   ├── dashboard.html           # HTML shell with placeholders
 │   ├── styles.css               # All CSS
-│   ├── app.js                   # Frontend JS (ES6+) — see TOC at top of file
+│   ├── app/*.js                 # Frontend JS fragments, joined in filename order (scripts/app-source.mjs)
 │   ├── session-events.mjs       # Pure Context Explorer session helpers (testable)
 │   ├── context-example.mjs      # EXAMPLE_EVENTS, EXAMPLE_GATES, KIND_META constants
 │   ├── cost-projection.mjs      # Month-end cost projection (projectMonthEnd, testable)
@@ -102,7 +102,7 @@ Full mode (/omh):
   7. Generate data.json + sync to SQLite (upsertUsage per scope)
   8. Generate index.html (only on version change or first run):
      - dashboard.html template + __STYLES__ + __APP_JS__ + __LOCALE_DATA__ + billboard.js
-     - __APP_JS__ = inlined .mjs modules (session-events, context-example) + app.js
+     - __APP_JS__ = inlined .mjs modules (session-events, context-example) + app/*.js
      - No embedded data; app.js calls /api/meta + /api/usage at runtime
   9. Spawn/reuse local HTTP server (serve.mjs, lock file: cache/.serve.json)
  10. Async update check (24h cache)

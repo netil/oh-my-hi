@@ -52,6 +52,7 @@ import { parseUsage, loadMtimeIndex, saveMtimeIndex, scanTranscriptMonths } from
 import { detectScopes } from './parsers/scopes.mjs';
 import { computeWeeklyDigestsFromDb } from './digest.mjs';
 import { toMonthKey } from './util.mjs';
+import { readAppSource, appPartFiles } from './app-source.mjs';
 import { claudeProvider } from './providers/claude.mjs';
 import { codexProvider } from './providers/codex.mjs';
 import { parseCodexStructure } from './providers/codex.mjs';
@@ -1452,7 +1453,7 @@ function writeHtml(indexPath, systemLocale) {
   const stripExports = (src) => src.replace(/^import\s.*from\s+'\.\/[^']+';\n/gm, '').replace(/^export\s+/gm, '');
   const INLINED_MODULES = INLINED_MODULE_FILES.map(f => stripExports(fs.readFileSync(path.join(TEMPLATES, f), 'utf-8'))).join('\n');
 
-  const rawAppJs = (INLINED_MODULES + '\n' + fs.readFileSync(path.join(TEMPLATES, 'app.js'), 'utf-8'))
+  const rawAppJs = (INLINED_MODULES + '\n' + readAppSource())
     .replace(/__VERSION__/g, JSON.stringify(pkg.version));
 
   if (IS_DEV_BUILD || !fs.existsSync(appJsDest)) {
@@ -1495,7 +1496,7 @@ function needsHtmlRebuild(indexPath) {
     if (!fs.existsSync(path.join(staticDir, `styles-${pkg.version}.css`))) return true;
     // Rebuild if any template file is newer than the output
     const outMtime = fs.statSync(indexPath).mtimeMs;
-    const templateFiles = ['app.js', 'styles.css', 'dashboard.html', ...INLINED_MODULE_FILES].map(f => path.join(TEMPLATES, f));
+    const templateFiles = [...appPartFiles(), ...['styles.css', 'dashboard.html', ...INLINED_MODULE_FILES].map(f => path.join(TEMPLATES, f))];
     return templateFiles.some(f => fs.existsSync(f) && fs.statSync(f).mtimeMs > outMtime);
   } catch { return true; }
 }

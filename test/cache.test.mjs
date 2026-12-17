@@ -6,6 +6,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { gunzipSync, gzipSync } from 'zlib';
 import { parseUsage, loadTranscriptCache, loadMtimeIndex, saveMtimeIndex, commonPrefix } from '../scripts/parsers/usage.mjs';
+import { readAppSource } from '../scripts/app-source.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -538,7 +539,7 @@ describe('Web UI — Partial Banner', () => {
   let appJs, css, enLocale, koLocale;
 
   before(() => {
-    appJs = fs.readFileSync(path.join(ROOT, 'templates', 'app.js'), 'utf-8');
+    appJs = readAppSource();
     css = fs.readFileSync(path.join(ROOT, 'templates', 'styles.css'), 'utf-8');
     enLocale = JSON.parse(fs.readFileSync(path.join(ROOT, 'templates', 'locales', 'en.json'), 'utf-8'));
     koLocale = JSON.parse(fs.readFileSync(path.join(ROOT, 'templates', 'locales', 'ko.json'), 'utf-8'));

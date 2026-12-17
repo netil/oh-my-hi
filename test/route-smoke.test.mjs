@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { readAppSource } from '../scripts/app-source.mjs';
 import { JSDOM, VirtualConsole } from 'jsdom';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -19,7 +20,7 @@ const inlined = JSON.parse(
     .match(/const INLINED_MODULE_FILES = (\[[^\]]*\]);/)[1].replace(/'/g, '"').replace(/,\s*\]/, ']'),
 );
 const strip = (src) => src.replace(/^import\s.*from\s+'\.\/[^']+';\n/gm, '').replace(/^export\s+/gm, '');
-const APP_JS = inlined.map((f) => strip(T(f))).join('\n') + '\n' + T('app.js').replace(/__VERSION__/g, '"test"');
+const APP_JS = inlined.map((f) => strip(T(f))).join('\n') + '\n' + readAppSource().replace(/__VERSION__/g, '"test"');
 
 const ROUTES = [
   'overview', 'tokens', 'tokens-cost', 'tokens-prompt', 'tokens-session',

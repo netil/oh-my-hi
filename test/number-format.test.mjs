@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { readAppSource } from '../scripts/app-source.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -18,7 +19,7 @@ const ROOT = path.resolve(__dirname, '..');
 let fmtCompact;
 let fmtNum;
 before(() => {
-  const src = fs.readFileSync(path.join(ROOT, 'templates', 'app.js'), 'utf-8');
+  const src = readAppSource();
   const fmtNumMatch = src.match(/function fmtNum[\s\S]*?\n  }/);
   const fmtCompactMatch = src.match(/function fmtCompact[\s\S]*?\n  }/);
   if (!fmtNumMatch || !fmtCompactMatch) {
