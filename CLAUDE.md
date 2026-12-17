@@ -38,7 +38,7 @@ Running without `node_modules` causes `__BB_JS__ is not defined` errors. Since v
 scripts/generate-dashboard.mjs   # Build script (entry point)
 scripts/parsers/*.mjs            # 15 data parsers
 templates/dashboard.html         # HTML shell with placeholders
-templates/app.js                 # Frontend JS (~3700 lines)
+templates/app.js                 # Frontend JS (~8700 lines)
 templates/styles.css             # All CSS
 templates/locales/{en,ko}.json   # i18n (en default, ko supported)
 templates/work-types.json        # Task category schema (25 types)
@@ -77,6 +77,7 @@ Execute in order when a version bump is requested:
 1. `npm test` — abort on failure
 2. **Semver bump** — update package.json + .claude-plugin/marketplace.json simultaneously
 3. **CHANGELOG.md** — add new version section with changes
+   - Write release notes (CHANGELOG, GitHub Release) in ASD-STE100 Simplified Technical English: short active sentences, one idea per sentence, approved verbs, no filler. Reuse the same text for step 8.
 4. **SPEC.md** / **GUIDE.md** — sync if structure or features changed
 5. **In-app Help page** — if new pages, features, or concepts were added, update the `#help` page content in `templates/app.js` → `renderHelp()` and add/adjust the matching locale keys in `templates/locales/{en,ko}.json` so in-dashboard documentation stays current
 6. **Commit & push** — commit message format: `vX.Y.Z: {summary}`

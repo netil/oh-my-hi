@@ -6711,7 +6711,7 @@ window.name = 'oh-my-hi';
       }
       if (tokensSub) {
         const tag = state.mode === 'session' ? t('cwe_measured') : t('cwe_illustrative');
-        const pctStr = pct >= 10 ? Math.round(pct) + '%' : pct.toFixed(1) + '%';
+        const pctStr = fmtPct(pct);
         let text = '/ ' + fmt(state.budget) + ' (' + pctStr + ')';
         if (modelsStr) text += ' · ' + modelsStr;
         text += ' · ' + tag;
@@ -6738,9 +6738,9 @@ window.name = 'oh-my-hi';
         const c = el.getAttribute('data-cw-pct');
         const label = el.getAttribute('data-cw-label') || '';
         const pct = ((catTotals[c] || 0) / catSum) * 100;
-        const pctStr = pct >= 10 ? pct.toFixed(0) : pct.toFixed(1);
+        const pctStr = fmtPct(pct);
         const tokStr = fmt(catTotals[c] || 0);
-        el.setAttribute('data-tip', label + ': ' + pctStr + '% · ' + tokStr + ' ' + t('cwe_tokensWord'));
+        el.setAttribute('data-tip', label + ': ' + pctStr + ' · ' + tokStr + ' ' + t('cwe_tokensWord'));
       });
 
       // Timeline + detail
@@ -6761,7 +6761,7 @@ window.name = 'oh-my-hi';
       // so it matches the top bar and header — avoids showing "100%" vs "18.7%" confusion).
       progressBottom.style.width = (state.time * 100) + '%';
       if (state.mode === 'session') {
-        percentEl.textContent = (pct >= 10 ? Math.round(pct) : pct.toFixed(1)) + '%';
+        percentEl.textContent = fmtPct(pct);
       } else {
         percentEl.textContent = Math.round(state.time * 100) + '%';
       }

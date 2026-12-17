@@ -13,7 +13,7 @@
 import http from 'http';
 import fs from 'fs';
 import path from 'path';
-import { execSync, spawnSync } from 'child_process';
+import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { resolveOutputDir } from './paths.mjs';
 import {
@@ -450,13 +450,11 @@ function openBrowser(url) {
 
   // Fallback: /open route uses window.name so the launcher tab navigates in-place
   const launchUrl = new URL('/open', url).href;
-  try {
-    if (process.platform === 'darwin') execSync(`open "${launchUrl}"`);
-    else if (process.platform === 'win32') execSync(`start "" "${launchUrl}"`, { shell: true });
-    else execSync(`xdg-open "${launchUrl}"`);
-  } catch {
-    console.log(`  → Open manually: ${url}`);
-  }
+  const [cmd, args] = process.platform === 'darwin' ? ['open', [launchUrl]]
+    : process.platform === 'win32' ? ['cmd', ['/c', 'start', '', launchUrl]]
+    : ['xdg-open', [launchUrl]];
+  // spawnSync reports a missing binary via r.error instead of throwing
+  if (spawnSync(cmd, args).error) console.log(`  → Open manually: ${url}`);
 }
 
 /**
